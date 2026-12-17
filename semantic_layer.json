@@ -1,0 +1,728 @@
+[
+  {
+    "table": "inspections",
+    "field": "session_id",
+    "cn_name": "会话编号",
+    "synonyms": [
+      "会话",
+      "会话ID",
+      "会话编号",
+      "单号",
+      "质检单号"
+    ],
+    "definition": "一次质检会话的唯一编号，格式 XS + 5 位序号。用于统计会话条数（去重口径）",
+    "sample_values": [
+      "XS00001",
+      "XS00002"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "group_name",
+    "cn_name": "集团",
+    "synonyms": [
+      "集团",
+      "物业集团",
+      "全集团",
+      "集团名称",
+      "公司集团"
+    ],
+    "definition": "三级组织架构的第一级：集团名（恒大物业集团，全部项目同属一个集团）。下钻关系：group_name（集团）→ region（地区）→ project_name（项目）。做集团整体汇总时不按地区过滤",
+    "sample_values": [
+      "恒大物业集团"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "project_name",
+    "cn_name": "项目名称",
+    "synonyms": [
+      "项目",
+      "楼盘",
+      "小区",
+      "物业项目",
+      "案场",
+      "在管项目"
+    ],
+    "definition": "会话归属的在管项目全称，是 4 张表的关联主键：inspections.project_name = projects.project_name，monthly_scores / dimension_scores 同键",
+    "sample_values": [
+      "惠州恒大悦龙台",
+      "佛山恒大滨江华府",
+      "上海恒大御景湾",
+      "苏州恒大悦澜湾",
+      "长沙恒大御府",
+      "郑州恒大绿洲",
+      "天津恒大绿洲",
+      "石家庄恒大御景半岛",
+      "成都恒大城",
+      "重庆恒大御龙天峰",
+      "西安恒大御龙湾",
+      "兰州恒大帝景"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "region",
+    "cn_name": "地区",
+    "synonyms": [
+      "地区",
+      "大区",
+      "区域",
+      "城市公司",
+      "片区",
+      "华南",
+      "华东",
+      "华中",
+      "华北",
+      "西南",
+      "西北"
+    ],
+    "definition": "三级组织架构（集团 group_name → 地区 region → 项目 project_name）的第二级：地区（华南大区 / 华东大区 / 华中大区 / 华北大区 / 西南大区 / 西北大区），每个地区 2 个项目；行级权限按该列隔离；4 张表都有该列且取值一致",
+    "sample_values": [
+      "华南大区",
+      "华东大区",
+      "华中大区",
+      "华北大区",
+      "西南大区",
+      "西北大区"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "check_dimension",
+    "cn_name": "质检维度",
+    "synonyms": [
+      "维度",
+      "质检项",
+      "考核项",
+      "检查维度",
+      "服务态度",
+      "响应时效",
+      "问题记录规范",
+      "费用透明",
+      "电梯",
+      "电梯运行",
+      "保洁",
+      "卫生",
+      "环境卫生",
+      "绿化",
+      "绿化养护",
+      "保安",
+      "秩序",
+      "秩序维护",
+      "维修",
+      "报修",
+      "设施维修",
+      "停车",
+      "车位",
+      "停车管理",
+      "消防",
+      "消防管理",
+      "活动",
+      "社区文化",
+      "社区文化活动"
+    ],
+    "definition": "会话质检的评价维度（共 12 类：服务态度、响应时效、问题记录规范、费用透明、电梯运行、环境卫生、绿化养护、秩序维护、设施维修、停车管理、消防管理、社区文化活动），取值必须与 dimension_scores.dimension 一致",
+    "sample_values": [
+      "服务态度",
+      "响应时效",
+      "问题记录规范",
+      "费用透明",
+      "电梯运行",
+      "环境卫生",
+      "绿化养护",
+      "秩序维护",
+      "设施维修",
+      "停车管理",
+      "消防管理",
+      "社区文化活动"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "check_status",
+    "cn_name": "质检状态",
+    "synonyms": [
+      "状态",
+      "处理进度",
+      "是否作废",
+      "是否完结",
+      "有效会话",
+      "待复检",
+      "已完成"
+    ],
+    "definition": "会话质检的生命周期状态，取值 已完成 / 已作废 / 待复检。仅当查询涉及 inspections 表时，计算准确率、及时率等指标须过滤 WHERE check_status != '已作废'；其它三张表没有该列",
+    "sample_values": [
+      "已完成",
+      "已作废",
+      "待复检"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "model_hit",
+    "cn_name": "模型命中问题(衍生指标:准确率)",
+    "synonyms": [
+      "命中",
+      "识别",
+      "告警",
+      "模型判定",
+      "准确率",
+      "识别准确率",
+      "精确率"
+    ],
+    "definition": "模型是否识别出问题（1 命中 / 0 未命中）。衍生指标-质检准确率：ROUND(SUM(CASE WHEN model_hit=1 AND human_confirmed=1 THEN 1 ELSE 0 END)*100.0/NULLIF(SUM(CASE WHEN model_hit=1 THEN 1 ELSE 0 END),0),2)，须加 WHERE check_status='已完成'",
+    "sample_values": [
+      "1",
+      "0"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "human_confirmed",
+    "cn_name": "人工复核确认(衍生指标:误报率)",
+    "synonyms": [
+      "复核",
+      "人工确认",
+      "真实问题",
+      "误报",
+      "误报率",
+      "确认率"
+    ],
+    "definition": "人工复核是否确认模型命中为真实问题（1 确认 / 0 误报）。衍生指标-误报率：ROUND(SUM(CASE WHEN model_hit=1 AND human_confirmed=0 THEN 1 ELSE 0 END)*100.0/NULLIF(SUM(CASE WHEN model_hit=1 THEN 1 ELSE 0 END),0),2)，须加 WHERE check_status='已完成'。业务规则：误报率>30%触发规则重构",
+    "sample_values": [
+      "1",
+      "0"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "is_timely",
+    "cn_name": "响应及时率(衍生指标)",
+    "synonyms": [
+      "及时率",
+      "响应及时率",
+      "按时完成率",
+      "准时率",
+      "超时"
+    ],
+    "definition": "是否在规定时限内响应（1 及时 / 0 超时）。指标公式：ROUND(SUM(CASE WHEN is_timely=1 THEN 1 ELSE 0 END)*100.0/NULLIF(COUNT(*),0),2)，必须加条件 WHERE check_status != '已作废'。注意：问「响应时效维度得分 / 平均响应时效」指的是 dimension_scores 的物业维度（响应时效），不要用 is_timely；只有问「及时率 / 响应及时率」才用 is_timely。",
+    "sample_values": [
+      "1",
+      "0"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "quality_score",
+    "cn_name": "质检得分",
+    "synonyms": [
+      "得分",
+      "分数",
+      "质检分",
+      "评分",
+      "平均分",
+      "平均质检得分"
+    ],
+    "definition": "单条会话的质检得分（0~100 整数）。指标公式：ROUND(AVG(quality_score),2)，仅统计 quality_score IS NOT NULL 的会话。注意有空值行，直接 AVG 会失真",
+    "sample_values": [
+      "92",
+      "85",
+      "78"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "check_month",
+    "cn_name": "质检月份",
+    "synonyms": [
+      "月份",
+      "时间",
+      "年月",
+      "当月",
+      "上月",
+      "统计周期",
+      "逐月",
+      "趋势",
+      "每个月"
+    ],
+    "definition": "会话归属月份，格式固定为 YYYY-MM，覆盖 2026-01 ~ 2026-12。做逐月趋势必须按该列分组并排序",
+    "sample_values": [
+      "2026-01",
+      "2026-06",
+      "2026-12"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "inspections",
+    "field": "owner_phone",
+    "cn_name": "业主联系电话",
+    "synonyms": [
+      "手机号",
+      "电话",
+      "联系方式",
+      "业主电话",
+      "号码"
+    ],
+    "definition": "业主个人敏感联系方式，严禁对外查询导出。SQL 护栏必须拦截此列的 SELECT 与 WHERE 过滤",
+    "sample_values": [
+      "138****8001",
+      "138****8002"
+    ],
+    "security": "sensitive"
+  },
+  {
+    "table": "projects",
+    "field": "group_name",
+    "cn_name": "集团",
+    "synonyms": [
+      "集团",
+      "物业集团",
+      "全集团",
+      "集团名称"
+    ],
+    "definition": "集团名（恒大物业集团）。层级：group_name（集团）→ region（地区）→ project_name（项目）",
+    "sample_values": [
+      "恒大物业集团"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "project_name",
+    "cn_name": "项目名称",
+    "synonyms": [
+      "项目",
+      "楼盘",
+      "在管项目",
+      "项目全称"
+    ],
+    "definition": "项目主键全称，与 inspections / monthly_scores / dimension_scores 的 project_name 关联；全集团共 12 个项目",
+    "sample_values": [
+      "惠州恒大悦龙台",
+      "佛山恒大滨江华府",
+      "上海恒大御景湾",
+      "苏州恒大悦澜湾",
+      "长沙恒大御府",
+      "郑州恒大绿洲",
+      "天津恒大绿洲",
+      "石家庄恒大御景半岛",
+      "成都恒大城",
+      "重庆恒大御龙天峰",
+      "西安恒大御龙湾",
+      "兰州恒大帝景"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "region",
+    "cn_name": "地区",
+    "synonyms": [
+      "地区",
+      "大区",
+      "区域",
+      "城市公司",
+      "片区",
+      "华南",
+      "华东",
+      "华中",
+      "华北",
+      "西南",
+      "西北"
+    ],
+    "definition": "三级组织架构（集团 group_name → 地区 region → 项目 project_name）的第二级：项目所属地区（6 个地区各 2 个项目），行级权限依据；4 张表同名同值",
+    "sample_values": [
+      "华南大区",
+      "华东大区",
+      "华中大区",
+      "华北大区",
+      "西南大区",
+      "西北大区"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "project_level",
+    "cn_name": "项目等级",
+    "synonyms": [
+      "项目级别",
+      "标杆项目",
+      "标准项目",
+      "项目分类",
+      "档次",
+      "等级"
+    ],
+    "definition": "项目运营分级：标杆项目 / 标准项目，用于按等级对比总分与服务得分",
+    "sample_values": [
+      "标杆项目",
+      "标准项目"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "managed_area_wan",
+    "cn_name": "管理面积(万平方米)",
+    "synonyms": [
+      "管理面积",
+      "在管面积",
+      "面积",
+      "万平方米",
+      "规模"
+    ],
+    "definition": "项目在管面积，单位万平方米，保留 1 位小数。可用于面积与得分的相关性讨论",
+    "sample_values": [
+      "45.0",
+      "38.5"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "manager",
+    "cn_name": "项目负责人",
+    "synonyms": [
+      "负责人",
+      "项目经理",
+      "管理人",
+      "谁负责",
+      "项目总"
+    ],
+    "definition": "项目负责人的姓名（一人一项目，共 12 人），字段名是 manager，不叫 project_manager。人名只属于该列，禁止写入 project_name",
+    "sample_values": [
+      "李娜",
+      "张伟",
+      "王强",
+      "赵敏",
+      "陈磊",
+      "周婷",
+      "刘洋",
+      "孙悦",
+      "黄磊",
+      "吴敏",
+      "马超",
+      "徐静"
+    ],
+    "security": "internal"
+  },
+  {
+    "table": "projects",
+    "field": "total_score",
+    "cn_name": "项目总分(12月均值)",
+    "synonyms": [
+      "总分",
+      "综合得分",
+      "总得分",
+      "总体得分",
+      "综合评分",
+      "年度总分",
+      "平均总分"
+    ],
+    "definition": "该项目 12 个月 total_score 的算术平均，ROUND(...,2)。口径：先按月取 12 个维度均值得到月度总分，再对 12 个月取均值",
+    "sample_values": [
+      "87.48",
+      "85.1"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "projects",
+    "field": "service_score",
+    "cn_name": "项目服务得分(12月均值)",
+    "synonyms": [
+      "服务得分",
+      "服务分",
+      "服务评分",
+      "服务类得分",
+      "服务维度得分",
+      "服务质量分"
+    ],
+    "definition": "该项目 12 个月 service_score 的算术平均，ROUND(...,2)。服务得分 = 4 个服务类维度（服务态度 / 响应时效 / 问题记录规范 / 费用透明）的均值",
+    "sample_values": [
+      "87.22",
+      "84.52"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "group_name",
+    "cn_name": "集团",
+    "synonyms": [
+      "集团",
+      "物业集团",
+      "全集团"
+    ],
+    "definition": "集团名（恒大物业集团）；层级 group_name → region → project_name",
+    "sample_values": [
+      "恒大物业集团"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "project_name",
+    "cn_name": "项目名称",
+    "synonyms": [
+      "项目",
+      "楼盘",
+      "在管项目"
+    ],
+    "definition": "月度得分表的项目键，关联 projects.project_name",
+    "sample_values": [
+      "惠州恒大悦龙台",
+      "上海恒大御景湾"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "region",
+    "cn_name": "地区",
+    "synonyms": [
+      "地区",
+      "大区",
+      "区域",
+      "城市公司",
+      "华南",
+      "华东",
+      "华中",
+      "华北",
+      "西南",
+      "西北"
+    ],
+    "definition": "三级组织架构（集团 group_name → 地区 region → 项目 project_name）的第二级：项目所属地区，行级权限依据；与 projects.region 同值（6 个地区）",
+    "sample_values": [
+      "华南大区",
+      "华东大区",
+      "华中大区",
+      "华北大区",
+      "西南大区",
+      "西北大区"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "check_month",
+    "cn_name": "得分月份",
+    "synonyms": [
+      "月份",
+      "年月",
+      "当月",
+      "逐月",
+      "趋势",
+      "每个月",
+      "每月",
+      "各月",
+      "12个月"
+    ],
+    "definition": "月度得分的归属月份，格式 YYYY-MM（2026-01 ~ 2026-12）。做逐月趋势、月度对比必须按该列分组并 ORDER BY",
+    "sample_values": [
+      "2026-01",
+      "2026-06",
+      "2026-12"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "total_score",
+    "cn_name": "月度总分",
+    "synonyms": [
+      "总分",
+      "月度总分",
+      "综合得分",
+      "总得分",
+      "当月总分"
+    ],
+    "definition": "该月 12 个维度得分的算术平均，ROUND(...,2)。逐月趋势看这一列",
+    "sample_values": [
+      "89.87",
+      "90.07"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "monthly_scores",
+    "field": "service_score",
+    "cn_name": "月度服务得分",
+    "synonyms": [
+      "服务得分",
+      "服务分",
+      "月度服务分",
+      "服务评分"
+    ],
+    "definition": "该月 4 个服务类维度（服务态度 / 响应时效 / 问题记录规范 / 费用透明）得分的算术平均，ROUND(...,2)",
+    "sample_values": [
+      "89.3",
+      "89.88"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "group_name",
+    "cn_name": "集团",
+    "synonyms": [
+      "集团",
+      "物业集团",
+      "全集团"
+    ],
+    "definition": "集团名（恒大物业集团）；层级 group_name → region → project_name",
+    "sample_values": [
+      "恒大物业集团"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "project_name",
+    "cn_name": "项目名称",
+    "synonyms": [
+      "项目",
+      "楼盘",
+      "在管项目"
+    ],
+    "definition": "维度得分表的项目键，关联 projects.project_name",
+    "sample_values": [
+      "惠州恒大悦龙台",
+      "上海恒大御景湾"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "region",
+    "cn_name": "地区",
+    "synonyms": [
+      "地区",
+      "大区",
+      "区域",
+      "城市公司",
+      "华南",
+      "华东",
+      "华中",
+      "华北",
+      "西南",
+      "西北"
+    ],
+    "definition": "三级组织架构（集团 group_name → 地区 region → 项目 project_name）的第二级：项目所属地区，行级权限依据；与 projects.region 同值（6 个地区）",
+    "sample_values": [
+      "华南大区",
+      "华东大区",
+      "华中大区",
+      "华北大区",
+      "西南大区",
+      "西北大区"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "check_month",
+    "cn_name": "得分月份",
+    "synonyms": [
+      "月份",
+      "年月",
+      "当月",
+      "逐月",
+      "趋势",
+      "每个月",
+      "每月",
+      "各月"
+    ],
+    "definition": "维度得分的归属月份，格式 YYYY-MM（2026-01 ~ 2026-12）",
+    "sample_values": [
+      "2026-01",
+      "2026-06",
+      "2026-12"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "dimension",
+    "cn_name": "质检维度",
+    "synonyms": [
+      "维度",
+      "质检维度",
+      "物业维度",
+      "考核维度",
+      "服务态度",
+      "响应时效",
+      "问题记录规范",
+      "费用透明",
+      "电梯",
+      "电梯运行",
+      "保洁",
+      "卫生",
+      "环境卫生",
+      "绿化",
+      "绿化养护",
+      "保安",
+      "秩序",
+      "秩序维护",
+      "维修",
+      "报修",
+      "设施维修",
+      "停车",
+      "车位",
+      "停车管理",
+      "消防",
+      "消防管理",
+      "活动",
+      "社区文化",
+      "社区文化活动"
+    ],
+    "definition": "维度名称，取值固定为 12 类：服务态度、响应时效、问题记录规范、费用透明、电梯运行、环境卫生、绿化养护、秩序维护、设施维修、停车管理、消防管理、社区文化活动（前 4 类为服务类维度）。问某个具体维度（如电梯运行、环境卫生）必须过滤该列",
+    "sample_values": [
+      "服务态度",
+      "响应时效",
+      "问题记录规范",
+      "费用透明",
+      "电梯运行",
+      "环境卫生",
+      "绿化养护",
+      "秩序维护",
+      "设施维修",
+      "停车管理",
+      "消防管理",
+      "社区文化活动"
+    ],
+    "security": "public"
+  },
+  {
+    "table": "dimension_scores",
+    "field": "score",
+    "cn_name": "维度得分",
+    "synonyms": [
+      "得分",
+      "维度得分",
+      "维度分",
+      "分数",
+      "评分",
+      "平均分",
+      "单项得分"
+    ],
+    "definition": "该月该维度的得分（0~100，1 位小数）。按维度比较用 ROUND(AVG(score),2) 并按 dimension 过滤/分组",
+    "sample_values": [
+      "73.1",
+      "92.3"
+    ],
+    "security": "public"
+  }
+]

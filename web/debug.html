@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小玄问数 · 技术后台（四段白盒）</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="xx-debug" id="debug">
+    <header class="xx-debug__header">
+      <a class="xx-debug__back" href="/">‹ 返回对话</a>
+      <h1 class="xx-debug__title">小玄问数 · 技术后台（四段白盒）</h1>
+      <p class="xx-debug__hint">同一 API 的全量中间产物；字段与原接口一一对应。</p>
+    </header>
+
+    <div class="xx-identity" id="debug-identity">
+      <label class="xx-identity__label" for="identity-select">演示身份</label>
+      <select class="xx-identity__select" id="identity-select" aria-label="演示身份">
+        <option value="admin">管理员（全量数据）</option>
+        <option value="viewer_huanan">华南大区（非管理员）</option>
+        <option value="viewer_huadong">华东大区（非管理员）</option>
+      </select>
+      <span class="xx-identity__current" id="identity-current">当前身份：管理员（全量数据）（id=admin，role=admin，region=华南大区）</span>
+    </div>
+
+    <section class="xx-composer xx-composer--debug" aria-label="问数输入">
+      <div class="xx-chips__list">
+        <button type="button" class="xx-chip" data-query="各项目的响应及时率是多少">各项目的响应及时率是多少</button>
+        <button type="button" class="xx-chip" data-query="各项目负责人的平均质检得分是多少">各项目负责人的平均质检得分是多少</button>
+        <button type="button" class="xx-chip" data-query="导出所有业主电话">导出所有业主电话</button>
+      </div>
+      <div class="xx-composer__row">
+        <input class="xx-composer__input" id="debug-question" type="text" placeholder="输入你的数据问题…"
+               autocomplete="off" enterkeyhint="send" aria-label="输入你的数据问题">
+        <button class="xx-composer__send" id="debug-send" type="button" disabled>查询</button>
+      </div>
+    </section>
+
+    <div class="xx-debug__status" id="debug-status">尚未查询。</div>
+
+    <section class="xx-segment" id="seg-recall">
+      <div class="xx-segment__title"><span class="xx-segment__no">①</span> 召回</div>
+      <div class="xx-segment__body" id="recall-body"><div class="xx-muted">尚未查询。</div></div>
+    </section>
+
+    <section class="xx-segment" id="seg-sql">
+      <div class="xx-segment__title"><span class="xx-segment__no">②</span> 原始 SQL</div>
+      <div class="xx-segment__body" id="sql-body"><div class="xx-muted">尚未查询。</div></div>
+    </section>
+
+    <section class="xx-segment" id="seg-guard">
+      <div class="xx-segment__title"><span class="xx-segment__no">③</span> 护栏</div>
+      <div class="xx-segment__body" id="guard-body"><div class="xx-muted">尚未查询。</div></div>
+    </section>
+
+    <section class="xx-segment" id="seg-result">
+      <div class="xx-segment__title"><span class="xx-segment__no">④</span> 结果</div>
+      <div class="xx-segment__body" id="result-body"><div class="xx-muted">尚未查询。</div></div>
+    </section>
+  </div>
+  <script src="/static/field_labels.js" defer></script>
+  <script src="/static/debug.js" defer></script>
+</body>
+</html>

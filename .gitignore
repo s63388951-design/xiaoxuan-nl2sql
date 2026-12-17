@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.streamlit/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# runtime reports
+chat_spec/WATCHDOG_REPORT.md
+chat_spec/WATCHDOG_REPORT.json

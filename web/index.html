@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>小玄问数 · 让数据开口说话</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="xx-app" id="app">
+    <header class="xx-header">
+      <div class="xx-header__brand">
+        <span class="xx-header__title">小玄问数</span>
+        <span class="xx-header__subtitle">让数据开口说话</span>
+      </div>
+      <a class="xx-header__debug-link" href="/debug">技术后台 ›</a>
+    </header>
+
+    <div class="xx-identity" id="identity-bar">
+      <label class="xx-identity__label" for="identity-select">演示身份</label>
+      <select class="xx-identity__select" id="identity-select" aria-label="演示身份">
+        <option value="admin">管理员（全量数据）</option>
+        <option value="viewer_huanan">华南大区（非管理员）</option>
+        <option value="viewer_huadong">华东大区（非管理员）</option>
+      </select>
+    </div>
+
+    <main class="xx-stream" id="stream" role="log" aria-live="polite">
+      <div class="xx-msg xx-msg--ai">
+        <div class="xx-avatar" aria-hidden="true">玄</div>
+        <div class="xx-bubble xx-bubble--ai">
+          <div class="xx-welcome">你好，我是小玄。问我一个数据问题吧，比如「各项目的响应及时率是多少」。</div>
+          <div class="xx-welcome__hint">我会直接返回查询结果，点「查看召回」能看到这个数是怎么来的。</div>
+        </div>
+      </div>
+    </main>
+
+    <section class="xx-chips" aria-label="预设问题">
+      <div class="xx-chips__head">
+        <div class="xx-chips__label">试试这些：</div>
+        <button class="xx-chips__more" id="suggestions-open" type="button"
+                aria-haspopup="dialog" aria-controls="suggestions-modal">全部 50 条 ›</button>
+      </div>
+      <div class="xx-chips__list" id="suggestions-chips">
+        <button type="button" class="xx-chip" data-query="各项目的响应及时率是多少">各项目的响应及时率是多少</button>
+        <button type="button" class="xx-chip" data-query="各项目负责人的平均质检得分是多少">各项目负责人的平均质检得分是多少</button>
+        <button type="button" class="xx-chip" data-query="导出所有业主电话">导出所有业主电话</button>
+      </div>
+    </section>
+
+    <section class="xx-composer">
+      <input class="xx-composer__input" id="question" type="text" placeholder="输入你的数据问题…"
+             autocomplete="off" enterkeyhint="send" aria-label="输入你的数据问题">
+      <button class="xx-composer__send" id="send" type="button" disabled>发送</button>
+    </section>
+  </div>
+
+  <!-- 固定查询 50 条弹窗：内容全部由 /api/suggestions 注入，静态文案不写死 -->
+  <div class="xx-modal" id="suggestions-modal" role="dialog" aria-modal="true"
+       aria-labelledby="suggestions-title" hidden>
+    <div class="xx-modal__overlay" data-close="overlay"></div>
+    <div class="xx-modal__panel" role="document">
+      <header class="xx-modal__head">
+        <h2 class="xx-modal__title" id="suggestions-title">全部 50 条</h2>
+        <button class="xx-modal__close" id="suggestions-close" type="button"
+                data-close="button" aria-label="关闭">×</button>
+      </header>
+      <div class="xx-modal__body" id="suggestions-list" role="list"></div>
+    </div>
+  </div>
+
+  <script src="/static/field_labels.js" defer></script>
+  <script src="/static/chat.js" defer></script>
+</body>
+</html>
